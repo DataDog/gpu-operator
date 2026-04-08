@@ -218,12 +218,13 @@ lint:
 
 BUILD_FLAGS = -ldflags "-s -w -X $(VERSION_PKG).gitCommit=$(GIT_COMMIT) -X $(VERSION_PKG).version=$(VERSION)"
 build:
-	go build $(BUILD_FLAGS) ./...
+	GOFIPS140=v1.0.0 go build $(BUILD_FLAGS) ./...
 
 cmds: $(CMD_TARGETS)
 $(CMD_TARGETS): cmd-%:
-	CGO_ENABLED=0 GOOS=$(GOOS) \
+	CGO_ENABLED=0 GOOS=$(GOOS) GOFIPS140=v1.0.0 \
 		go build $(BUILD_FLAGS) $(COMMAND_BUILD_OPTIONS) $(MODULE)/cmd/$(*)
+	go version -m $(*) | grep -q 'GOFIPS140=v1.0.0'
 
 sync-crds:
 	@echo "- Syncing CRDs into Helm and OLM packages..."
